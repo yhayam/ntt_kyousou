@@ -1,0 +1,589 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>アテンド専用マイページ | VIP管理・予約・バッジDL</title>
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+JP:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --primary:#0B5FFF;        /* 信頼のブルー */
+      --accent:#4CAF50;         /* アクションのグリーン */
+      --bg-start:#f9fbff;       /* 背景グラデ */
+      --bg-end:#eef4ff;
+      --text:#0a1f44;           /* 本文 */
+      --muted:#6b7794;          /* 補助テキスト */
+      --line:#e6ecff;           /* 罫線 */
+      --warn:#ff6b6b;
+      --chip-bg:#f1f5ff;
+      --card:#ffffff;
+      --shadow:0 10px 30px rgba(11,95,255,.08);
+      --radius:14px;
+      --btn-radius:8px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:"Noto Sans JP","Inter",system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,"Apple Color Emoji","Segoe UI Emoji",sans-serif;
+      color:var(--text);
+      background:linear-gradient(180deg,var(--bg-start),var(--bg-end));
+    }
+    /* Layout */
+    .app{
+      display:grid;
+      grid-template-columns: 260px 1fr;
+      min-height:100dvh;
+    }
+    aside{
+      background:#fff;
+      border-right:1px solid var(--line);
+      padding:20px 16px;
+      position:sticky; top:0; height:100dvh;
+    }
+    .brand{display:flex;align-items:center;gap:10px;margin-bottom:20px}
+    .logo{
+      width:36px;height:36px;border-radius:10px;
+      background:linear-gradient(135deg,var(--primary),#6aa8ff);
+      box-shadow:var(--shadow);
+    }
+    .brand h1{font-size:16px;margin:0;line-height:1.2}
+    nav{display:flex;flex-direction:column;gap:6px}
+    .nav-btn{
+      display:flex;align-items:center;gap:10px;
+      padding:12px 12px;border-radius:10px;border:1px solid transparent;
+      background:transparent; cursor:pointer; font-weight:600; color:var(--text);
+    }
+    .nav-btn:hover{background:#f6f9ff}
+    .nav-btn.active{background:#eef4ff;border-color:#d9e5ff}
+    .nav-spacer{height:10px}
+    .sidebar-footer{
+      position:absolute;left:16px;right:16px;bottom:16px;font-size:12px;color:var(--muted)
+    }
+
+    header{
+      position:sticky; top:0; background:#fff; z-index:10;
+      box-shadow:var(--shadow);
+      display:flex; align-items:center; justify-content:space-between;
+      padding:14px 22px; border-bottom:1px solid var(--line);
+    }
+    .hdr-left{display:flex;align-items:center;gap:14px}
+    .attendant{
+      padding:8px 12px;border-radius:10px;background:#f7faff;border:1px solid #e6eeff;
+      font-weight:700;
+    }
+    .muted{color:var(--muted);font-size:12px}
+    .hdr-right{display:flex;align-items:center;gap:10px}
+    .btn{
+      border:1px solid var(--line); background:#fff; padding:10px 14px; border-radius:var(--btn-radius);
+      font-weight:700; cursor:pointer; transition:transform .05s ease, box-shadow .2s ease, background .2s ease;
+    }
+    .btn:hover{box-shadow:var(--shadow)}
+    .btn:active{transform:translateY(1px)}
+    .btn-primary{background:var(--primary); color:#fff; border-color:transparent}
+    .btn-primary:hover{filter:brightness(1.03)}
+    .btn-ghost{background:transparent}
+    .notif{
+      position:relative; width:42px;height:42px;border-radius:11px;border:1px solid var(--line); display:grid;place-items:center;background:#fff;
+    }
+    .notif .dot{
+      position:absolute; top:6px; right:6px; background:var(--warn); color:#fff; font-size:11px; line-height:1;
+      padding:4px 6px; border-radius:999px; font-weight:700; min-width:18px; text-align:center;
+      box-shadow:0 6px 18px rgba(255,107,107,.25);
+    }
+
+    main{padding:24px; max-width:1400px; margin:0 auto; width:100%}
+    .panel{
+      background:var(--card); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); overflow:hidden;
+    }
+    .panel-header{
+      padding:16px 18px; border-bottom:1px solid var(--line); display:flex; align-items:center; justify-content:space-between; gap:12px;
+      background:linear-gradient(180deg,#ffffff,#fbfdff);
+    }
+    .panel-title{font-size:18px; font-weight:800}
+    .tools{display:flex; flex-wrap:wrap; gap:10px}
+
+    .input, .select{
+      border:1px solid var(--line); background:#fff; border-radius:10px; padding:10px 12px; min-width:180px;
+      font-size:14px;
+    }
+    .chip{
+      display:inline-flex; align-items:center; gap:6px; font-size:12px; padding:6px 8px; border-radius:999px;
+      background:var(--chip-bg); border:1px solid #dfe7ff; font-weight:700;
+    }
+    .chip.success{background:#e7f7ee; border-color:#ccebdc; color:#1b7a46}
+    .chip.warn{background:#ffeef0; border-color:#ffd7dc; color:#b40d2e}
+    .chip.neutral{background:#f2f4f8; border-color:#e2e6ee; color:#445}
+    .tag{display:inline-block; padding:6px 10px; border-radius:999px; background:#f6f9ff; border:1px solid #e3ebff; font-size:12px; font-weight:700; margin:2px 4px 0 0}
+
+    table{width:100%; border-collapse:separate; border-spacing:0}
+    thead th{
+      position:sticky; top:0; background:#fbfdff; border-bottom:1px solid var(--line); font-size:12px; letter-spacing:.02em; color:var(--muted);
+      padding:12px 14px; text-align:left;
+    }
+    tbody td{padding:14px; border-bottom:1px solid var(--line); vertical-align:top}
+    tbody tr:hover{background:#fbfdff}
+    .row-actions{display:flex; gap:8px; flex-wrap:wrap}
+
+    /* Cards (mobile) */
+    .cards{display:none; grid-template-columns:1fr; gap:12px; padding:12px}
+    .card{background:#fff; border:1px solid var(--line); border-radius:16px; padding:14px 14px 12px; box-shadow:var(--shadow)}
+    .card h4{margin:0 0 6px 0; font-size:16px}
+    .card .meta{color:var(--muted); font-size:12px; margin-bottom:8px}
+    .card .row-actions{margin-top:8px}
+
+    /* Reservation table */
+    .status-badge{font-weight:800}
+    .status-confirm{color:#1b7a46; background:#e7f7ee; border:1px solid #ccebdc; border-radius:999px; padding:6px 10px; display:inline-flex}
+    .status-pending{color:#8a5a00; background:#fff6e5; border:1px solid #ffe3ad; border-radius:999px; padding:6px 10px; display:inline-flex}
+    .status-cancel{color:#b40d2e; background:#ffeef0; border:1px solid #ffd7dc; border-radius:999px; padding:6px 10px; display:inline-flex}
+
+    /* Modal */
+    .modal-backdrop{position:fixed; inset:0; background:rgba(8,20,60,.35); display:none; align-items:center; justify-content:center; padding:16px; z-index:50}
+    .modal{width:min(680px,100%); background:#fff; border-radius:18px; box-shadow:0 30px 80px rgba(0,0,0,.25); overflow:hidden}
+    .modal header{position:relative; box-shadow:none; border-bottom:1px solid var(--line)}
+    .modal .content{padding:18px}
+    .modal .grid{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+    .divider{height:1px;background:var(--line); margin:14px 0}
+    .close-x{position:absolute; right:12px; top:10px; background:transparent; border:none; font-size:20px; cursor:pointer}
+
+    /* Responsive */
+    .mobile-topbar{display:none}
+    @media (max-width: 980px){
+      .app{grid-template-columns: 1fr}
+      aside{display:none}
+      .mobile-topbar{display:flex; padding:10px 14px; gap:8px; position:sticky; top:0; background:transparent; z-index:11}
+      .cards{display:grid}
+      .table-wrap{overflow:auto}
+      .panel-header{flex-direction:column; align-items:stretch}
+      .tools{gap:8px}
+      .modal .grid{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Sidebar -->
+    <aside>
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <div>
+          <h1>アテンド専用マイページ</h1>
+          <div class="muted">VIP管理・予約・バッジDL</div>
+        </div>
+      </div>
+      <nav>
+        <button class="nav-btn active" data-view="vip">📇 VIP一覧</button>
+        <div class="nav-spacer"></div>
+      </nav>
+      <div class="sidebar-footer">© bravesoft / eventos demo</div>
+    </aside>
+
+    <div>
+      <!-- Header -->
+      <header>
+        <div class="hdr-left">
+          <div class="attendant">担当者：<span id="attendantName">速水柚紀</span></div>
+          <div class="muted">最終ログイン：<span id="lastLogin"></span> ／ 担当VIP：<span id="vipCount">0</span>名</div>
+        </div>
+        <div class="hdr-right">
+          <div class="notif" title="通知">
+            <span class="dot" id="notifCount">2</span>
+            🔔
+          </div>
+          <button class="btn">ログアウト</button>
+        </div>
+      </header>
+
+      <!-- Mobile mini topbar -->
+      <div class="mobile-topbar">
+        <button class="btn btn-primary" data-view="vip">VIP一覧</button>
+      </div>
+
+      <!-- Main -->
+      <main>
+        <!-- VIP LIST -->
+        <section id="view-vip" class="panel" role="region" aria-labelledby="vip-title">
+          <div class="panel-header">
+            <div class="panel-title" id="vip-title">📇 VIP会員一覧</div>
+            <div class="tools">
+              <input id="searchInput" class="input" type="search" placeholder="名前・企業・メールで検索">
+              <select id="companyFilter" class="select">
+                <option value="">企業で絞り込み</option>
+              </select>
+              <select id="sortSelect" class="select">
+                <option value="name">並び替え：氏名</option>
+                <option value="company">並び替え：企業名</option>
+                <option value="tickets">並び替え：保有チケット数</option>
+              </select>
+              <button id="bulkBadge" class="btn">選択のバッジ一括DL</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table aria-describedby="vip-title">
+              <thead>
+                <tr>
+                  <th style="width:40px"><input type="checkbox" id="checkAll" aria-label="全選択"></th>
+                  <th>氏名</th>
+                  <th>企業名</th>
+                  <th>メール</th>
+                  <th>予約一覧</th>
+            
+                </tr>
+              </thead>
+              <tbody id="vipTableBody"></tbody>
+            </table>
+          </div>
+          <!-- Cards (mobile) -->
+          <div class="cards" id="vipCards" aria-label="VIPカード一覧"></div>
+        </section>
+
+        <div style="height:16px"></div>
+
+        <div style="height:16px"></div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Reservation Modal -->
+  <div class="modal-backdrop" id="reserveModalBackdrop" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="reserveTitle">
+      <header>
+        <div class="hdr-left">
+          <div class="panel-title" id="reserveTitle">🎟️ 予約</div>
+          <div class="muted">VIP：<span id="reserveVipName"></span></div>
+        </div>
+        <button class="close-x" id="closeReserveModal" aria-label="閉じる">×</button>
+      </header>
+      <div class="content">
+        <div class="grid">
+          <div>
+            <div style="font-weight:800;margin-bottom:6px">展示ツアー</div>
+            <select id="slotTour" class="select" aria-label="展示ツアー枠">
+              <option value="">選択してください</option>
+              <option>10:00–11:00</option>
+              <option>11:00–12:00</option>
+              <option>13:00–14:00</option>
+            </select>
+          </div>
+        </div>
+        <div class="divider"></div>
+        <label style="display:flex;align-items:center;gap:10px">
+          <input type="checkbox" id="withLunch"> お弁当（時間指定なし）
+        </label>
+        <div class="divider"></div>
+        <div style="display:flex;justify-content:flex-end;gap:10px">
+          <button class="btn" id="cancelReserve">キャンセル</button>
+          <button class="btn btn-primary" id="confirmReserve">予約する</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /** ===== Mock Data（API置換ポイント） ===== */
+    const attendant = { id:"att-001", name:"速水柚紀", email:"hayami@example.com" };
+
+    // 保有チケット（表示用）：展示ツアーは時間必須／お弁当は時間なし
+    const vips = [
+      {
+        id:"vip-001",
+        name:"田中 太郎",
+        company:"Acme株式会社",
+        email:"tanaka@example.com",
+        tickets:[
+          {type:"展示ツアー", time:"11:00–12:00"},
+          {type:"お弁当"}
+        ],
+      },
+      {
+        id:"vip-002",
+        name:"佐藤 花子",
+        company:"BraveTech Inc.",
+        email:"sato@example.com",
+        tickets:[
+          {type:"お弁当"}
+        ],
+        status:"未予約",
+        selected:false
+      },
+      {
+        id:"vip-003",
+        name:"山本 健",
+        company:"NTT東日本",
+        email:"yamamoto@example.com",
+        tickets:[
+          {type:"展示ツアー", time:"13:00–14:00"}
+        ],
+        status:"予約済み",
+        selected:false
+      },
+      {
+        id:"vip-004",
+        name:"鈴木 愛",
+        company:"KidZania Japan",
+        email:"suzuki@example.com",
+        tickets:[],
+        status:"未予約",
+        selected:false
+      }
+    ];
+
+    // 予約レコード（ダミー）
+    const reservations = [
+      {id:"R-20251014-001", vipId:"vip-001", vipName:"田中 太郎", item:"展示ツアー 11:00–12:00", datetime:"2025-10-14 09:30", status:"確定"},
+      {id:"R-20251014-002", vipId:"vip-001", vipName:"田中 太郎", item:"お弁当", datetime:"2025-10-14 09:31", status:"確定"}
+    ];
+
+    /** ===== State ===== */
+    let currentView = "vip";
+    let notifCount = 2;
+    let reserveTargetVipId = null;
+
+    /** ===== Utilities ===== */
+    const $ = (q)=>document.querySelector(q);
+    const $$ = (q)=>document.querySelectorAll(q);
+    const fmtNow = ()=> {
+      const d = new Date();
+      const z = (n)=>String(n).padStart(2,"0");
+      const y=d.getFullYear(), m=z(d.getMonth()+1), day=z(d.getDate());
+      const h=z(d.getHours()), min=z(d.getMinutes());
+      return `${y}-${m}-${day} ${h}:${min} JST`;
+    };
+    const ticketLabel = (t)=> t.time ? `${t.type} ${t.time}` : t.type;
+
+    /** ===== Rendering: Header ===== */
+    function renderHeader(){
+      $("#attendantName").textContent = attendant.name;
+      $("#lastLogin").textContent = fmtNow();
+      $("#vipCount").textContent = vips.length;
+      $("#notifCount").textContent = notifCount;
+    }
+
+    /** ===== Rendering: VIP List ===== */
+    function buildCompanyOptions(){
+      const sel = $("#companyFilter");
+      const comps = Array.from(new Set(vips.map(v=>v.company))).sort((a,b)=>a.localeCompare(b,'ja'));
+      sel.innerHTML = `<option value="">企業で絞り込み</option>` + comps.map(c=>`<option>${c}</option>`).join("");
+    }
+
+    function passesFilters(v, kw, company){
+      const hay = (v.name + " " + v.company + " " + v.email).toLowerCase();
+      if(kw && !hay.includes(kw.toLowerCase())) return false;
+      if(company && v.company !== company) return false;
+      return true;
+    }
+
+    function sortVips(list, key){
+      if(key==="name")  return list.sort((a,b)=>a.name.localeCompare(b.name,'ja'));
+      if(key==="company") return list.sort((a,b)=>a.company.localeCompare(b.company,'ja'));
+      if(key==="tickets") return list.sort((a,b)=>b.tickets.length - a.tickets.length);
+      return list;
+    }
+
+    function renderVIPs(){
+      const kw = $("#searchInput").value.trim();
+      const company = $("#companyFilter").value;
+      const sortKey = $("#sortSelect").value;
+
+      let list = vips.filter(v=>passesFilters(v, kw, company));
+      list = sortVips(list, sortKey);
+
+      // Table
+      const tbody = $("#vipTableBody");
+      tbody.innerHTML = list.map(v => {
+        const chips = v.tickets.length
+          ? v.tickets.map(t=>`<span class="tag">${ticketLabel(t)}</span>`).join("")
+          : `<span class="muted">なし</span>`;
+        return `<tr>
+          <td><input type="checkbox" ${v.selected?'checked':''} data-choose="${v.id}" aria-label="${v.name}を選択"></td>
+          <td><strong>${v.name}</strong></td>
+          <td>${v.company}</td>
+          <td><a href="mailto:${v.email}">${v.email}</a></td>
+          <td>${chips}</td>
+          <td class="row-actions">
+            <button class="btn btn-primary" data-reserve="${v.id}">予約する</button>
+            <button class="btn" data-badge="${v.id}">バッジDL</button>
+          </td>
+        </tr>`;
+      }).join("");
+
+      // Cards (mobile)
+      const cards = $("#vipCards");
+      cards.innerHTML = list.map(v=>{
+        const chips = v.tickets.length
+          ? v.tickets.map(t=>`<span class="tag">${ticketLabel(t)}</span>`).join("")
+          : `<span class="muted">保有チケットなし</span>`;
+        return `<div class="card">
+          <div style="display:flex;justify-content:space-between;gap:10px;align-items:center">
+            <h4>${v.name}</h4>
+            <label style="display:flex;align-items:center;gap:8px;font-size:12px">
+              <input type="checkbox" ${v.selected?'checked':''} data-choose="${v.id}"> 選択
+            </label>
+          </div>
+          <div class="meta">${v.company} ・ <a href="mailto:${v.email}">${v.email}</a></div>
+          <div>${chips}</div>
+          <div class="row-actions">
+            <button class="btn btn-primary" data-reserve="${v.id}">予約する</button>
+            <button class="btn" data-badge="${v.id}">バッジDL</button>
+          </div>
+        </div>`;
+      }).join("");
+
+      // Events: row check & actions
+      $$('input[data-choose]').forEach(el=>{
+        el.addEventListener('change', e=>{
+          const id = e.target.getAttribute('data-choose');
+          const v = vips.find(v=>v.id===id);
+          if(v) v.selected = e.target.checked;
+        });
+      });
+      $$('button[data-reserve]').forEach(el=>{
+        el.addEventListener('click', e=>{
+          const id = e.currentTarget.getAttribute('data-reserve');
+          openReserveModal(id);
+        });
+      });
+      $$('button[data-badge]').forEach(el=>{
+        el.addEventListener('click', e=>{
+          const id = e.currentTarget.getAttribute('data-badge');
+          const v = vips.find(v=>v.id===id);
+          if(v) downloadBadgeDummy(v);
+        });
+      });
+    }
+
+
+    /** ===== Modal: Reserve ===== */
+    function openReserveModal(vipId){
+      reserveTargetVipId = vipId;
+      const vip = vips.find(v=>v.id===vipId);
+      $("#reserveVipName").textContent = vip ? vip.name : "";
+      $("#slotTour").value = "";
+      $("#withLunch").checked = false;
+      $("#reserveModalBackdrop").style.display = "flex";
+      $("#reserveModalBackdrop").setAttribute("aria-hidden","false");
+    }
+    function closeReserveModal(){
+      $("#reserveModalBackdrop").style.display = "none";
+      $("#reserveModalBackdrop").setAttribute("aria-hidden","true");
+    }
+
+    async function confirmReserve(){
+      const vip = vips.find(v=>v.id===reserveTargetVipId);
+      if(!vip) return;
+
+      const selTour = $("#slotTour").value;
+      const withLunch = $("#withLunch").checked;
+
+      if(!selTour && !withLunch){
+        alert("展示ツアー／お弁当のいずれかを選択してください。");
+        return;
+      }
+
+      // === ここで実API呼び出し（例） ===
+      // await fetch('/ticket-api/reserve',{method:'POST', body: JSON.stringify({...})})
+
+      // ダミー反映：予約レコード追加
+      const now = fmtNow();
+      if(selTour){
+        const id = `R-${Date.now()}-T`;
+        reservations.unshift({id, vipId:vip.id, vipName:vip.name, item:`展示ツアー ${selTour}`, datetime:now, status:"確定"});
+        vip.tickets.push({type:"展示ツアー", time:selTour});
+      }
+      if(withLunch){
+        const id = `R-${Date.now()}-L`;
+        reservations.unshift({id, vipId:vip.id, vipName:vip.name, item:`お弁当`, datetime:now, status:"確定"});
+        vip.tickets.push({type:"お弁当"});
+      }
+
+      // ステータス更新・通知
+      vip.status = "予約済み";
+      notifCount += 1;
+
+      closeReserveModal();
+      renderHeader();
+      renderVIPs();
+      renderReservations();
+    }
+
+
+    /** ===== Download Badge (dummy) ===== */
+    function downloadBadgeDummy(vip){
+      // 本来はeventos印刷API/AWS LambdaでPDF生成
+      const lines = [
+        "=== BADGE (DEMO) ===",
+        `Name: ${vip.name}`,
+        `Company: ${vip.company}`,
+        `Email: ${vip.email}`,
+        `Tickets: ${vip.tickets.map(ticketLabel).join(", ") || "なし"}`,
+        `Generated: ${fmtNow()}`
+      ].join("\n");
+      const blob = new Blob([lines], {type:"text/plain"});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `badge_${vip.name.replace(/\s/g,"")}.txt`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function bulkDownloadBadges(){
+      const chosen = vips.filter(v=>v.selected);
+      if(chosen.length===0){ alert("一括DLするVIPを選択してください。"); return; }
+      chosen.forEach(downloadBadgeDummy);
+    }
+
+
+    /** ===== View Switching ===== */
+    function setView(view){
+      currentView = view;
+      $("#view-vip").hidden = view !== "vip";
+      $$('.nav-btn').forEach(b=>b.classList.toggle('active', b.getAttribute('data-view') === view));
+      renderHeader();
+      if(view === "vip") renderVIPs();
+    }
+
+    /** ===== Event bindings ===== */
+    function bindEvents(){
+      // Nav
+      $$('[data-view]').forEach(btn=>{
+        btn.addEventListener('click', ()=> setView(btn.getAttribute('data-view')));
+      });
+
+      // VIP tools
+      $("#searchInput").addEventListener('input', renderVIPs);
+      $("#companyFilter").addEventListener('change', renderVIPs);
+      $("#sortSelect").addEventListener('change', renderVIPs);
+      $("#bulkBadge").addEventListener('click', bulkDownloadBadges);
+      $("#checkAll").addEventListener('change', (e)=>{
+        vips.forEach(v=>v.selected = e.target.checked);
+        renderVIPs();
+      });
+
+      // Modal
+      $("#closeReserveModal").addEventListener('click', closeReserveModal);
+      $("#cancelReserve").addEventListener('click', function() {
+        closeReserveModal();
+        setView("vip");
+      });
+      $("#confirmReserve").addEventListener('click', confirmReserve);
+
+    }
+
+
+
+    /** ===== Init ===== */
+    function init(){
+      renderHeader();
+      buildCompanyOptions();
+      bindEvents();
+      setView("vip");
+    }
+    init();
+  </script>
+</body>
+</html>
